@@ -187,7 +187,7 @@ h2{font:700 20px/1.3 "Shippori Mincho B1",serif;margin:22px 0 10px;color:#f6e7cc
   <h2>書誌の再取得</h2>
   <p class="note">書誌が見つからなかった本を、openBDとGoogle Booksで取得し直します。</p>
   <div class="row"><button class="btn" id="refetch">書誌未取得の本を再取得</button></div>
-  <p class="note">書誌データ:openBD(カーリル・版元ドットコム)、Google Books</p>
+  <p class="note">書誌データ:openBD(カーリル・版元ドットコム)、Google Books/書影:openBD、国立国会図書館サーチ、Google Books</p>
  </section>
  <datalist id="locs"></datalist>
 </main>
@@ -282,11 +282,13 @@ const stars=n=>n?'★'.repeat(n)+'☆'.repeat(5-n):'';
 const CLOTH=['#6b2a1a','#2f4a3a','#2c3e5c','#7a5a1e','#4a2d4f','#5a3a22','#3d5560','#7d3b2c','#2e3b2a','#5c4a6b'];
 function hue(t){let h=0;for(const c of String(t))h=(h*31+c.charCodeAt(0))>>>0;return CLOTH[h%CLOTH.length]}
 let lastCols=0;
+const coverUrl=b=>okUrl(b.cover)||(b.isbn&&!b.ndlMiss?'https://ndlsearch.ndl.go.jp/thumbnail/'+b.isbn+'.jpg':'');
+const fakeHtml=b=>{const t=b.title||(b.needsInfo?'書名未入力':'取得中…');return `<span class="fake" style="--c:${hue(t)}">${esc(t)}${b.author?`<small>${esc(b.author)}</small>`:''}</span>`};
 const cols=()=>{const w=$('#list').clientWidth||Math.min(innerWidth,860)-32;return Math.max(3,Math.min(8,Math.floor((w+10)/88)))};
 const chunk=(a,n)=>{const r=[];for(let i=0;i<a.length;i+=n)r.push(a.slice(i,i+n));return r};
 function spine(b){
  const t=b.title||(b.needsInfo?'書名未入力':'取得中…');
- const face=okUrl(b.cover)?`<img loading="lazy" alt="${esc(t)}" src="${esc(b.cover)}">`:`<span class="fake" style="--c:${hue(t)}">${esc(t)}${b.author?`<small>${esc(b.author)}</small>`:''}</span>`;
+ const u=coverUrl(b),face=u?`<img loading="lazy" alt="${esc(t)}" data-cid="${esc(b.id)}" data-k="bk" src="${esc(u)}">`:fakeHtml(b);
  return `<button class="bk" data-id="${esc(b.id)}" aria-label="${esc(t)}">${face}${b.format==='電子'?'<i class="tag e">電子</i>':''}${b.loanTo?'<i class="tag">貸出</i>':''}${b.needsInfo?'<i class="tag w">要入力</i>':''}</button>`;
 }
 function card(b,extra){
@@ -295,7 +297,7 @@ function card(b,extra){
  if(b.loanTo)ch.push(`<span class="chip l">貸出:${esc(b.loanTo)}</span>`);
  if(b.needsInfo)ch.push('<span class="chip w">書誌未取得</span>');
  const meta=[b.author,b.publisher].filter(Boolean).join(' / ')||(b.isbn?'ISBN '+fmtIsbn(b.isbn):'');
- const cv=okUrl(b.cover)?`<img class="cv" loading="lazy" alt="" src="${esc(b.cover)}">`:'<span class="cv"></span>';
+ const cu=coverUrl(b),cv=cu?`<img class="cv" loading="lazy" alt="" data-cid="${esc(b.id)}" data-k="cv" src="${esc(cu)}">`:'<span class="cv"></span>';
  return `<button class="book${b.format==='電子'?' e':''}" data-id="${esc(b.id)}">${cv}<span><h3>${esc(b.title||(b.needsInfo?'(書名未入力)':b.isbn?'取得中… '+fmtIsbn(b.isbn):'(書名なし)'))}</h3><span class="meta">${esc(meta)}</span>${extra||''}<span class="chips">${ch.join('')}</span></span><span class="stars">${stars(b.rating)}</span></button>`;
 }
 function filtered(){
@@ -335,6 +337,13 @@ function addLog(id,label,msg,cls){logItems.unshift({id,label,msg,cls});logItems=
 function updateLog(id){if(logItems.some(x=>x.id===id))renderLog();const b=books.get(id);if(b&&lastId===id)$('#last').textContent=(b.title||fmtIsbn(b.isbn))+(b.needsInfo?'(書誌なし)':'')}
 function renderLog(){$('#log').innerHTML=logItems.length?logItems.map(x=>{const b=books.get(x.id);return `<li><button data-id="${esc(x.id||'')}">${esc(b?.title||x.label)}</button><b class="${x.cls}">${esc(x.msg)}</b></li>`}).join(''):'<li class="note">まだありません</li>'}
 
+/* ---------- cover fallback ---------- */
+document.addEventListener('error',e=>{const im=e.target;if(im.tagName!=='IMG'||!im.dataset.cid)return;const b=books.get(im.dataset.cid);if(!b)return;
+ if(okUrl(b.cover)&&im.src===b.cover){b.cover=''}else b.ndlMiss=true;put(b,true);
+ const u=coverUrl(b);if(u){im.src=u;return}
+ im.outerHTML=im.dataset.k==='bk'?fakeHtml(b):'<span class="cv"></span>'},true);
+// NDLの書影は画像が無いと小さな代替画像を返す場合に備え、極小サイズは無効扱い
+document.addEventListener('load',e=>{const im=e.target;if(im.tagName==='IMG'&&im.dataset.cid&&im.naturalWidth&&im.naturalWidth<20)im.dispatchEvent(new Event('error'))},true);
 /* ---------- tabs ---------- */
 function setTab(t){tab=t;for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-selected',b.dataset.t===t);for(const s of ['list','scan','check','loan','data'])$('#v-'+s).hidden=s!==t;if(t!=='scan')stopCam()}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t)});
