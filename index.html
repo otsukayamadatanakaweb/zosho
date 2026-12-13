@@ -3,104 +3,126 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#5c1825">
+<meta name="theme-color" content="#24140b">
 <meta name="robots" content="noindex,nofollow">
 <title>蔵書</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fbf9f6,#151113);--ink:light-dark(#1e1517,#f3ecea);--mute:light-dark(#6c5f63,#b4a8ab);--line:light-dark(#e7dfda,#34292c);--card:light-dark(#fff,#1e181a);--band:light-dark(#5c1825,#3c0f18);--gold:#dba640;--warn:light-dark(#a3361f,#ff8a6e);--ok:light-dark(#2f6b3a,#8fd19b)}
+:root{color-scheme:dark;--ink:#f3e6d3;--mute:#c9b39a;--line:#ffffff24;--card:#2a1910;--brass:#d9a85b;--warn:#ff9a7a;--ok:#9fd8a4;
+--grain:repeating-linear-gradient(90deg,#ffffff07 0 2px,#0000 2px 9px,#0000001a 9px 10px,#0000 10px 23px,#ffffff05 23px 24px,#0000 24px 41px);
+--back:var(--grain),linear-gradient(180deg,#4a2c1a,#2e1b10);
+--plank:repeating-linear-gradient(0deg,#0000 0 3px,#00000014 3px 4px,#0000 4px 7px),linear-gradient(180deg,#d39c62 0,#b47b44 45%,#8a5a2f 78%,#5e3b1d 100%)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+html{background:#2e1b10}
+body{margin:0;background:var(--back);background-attachment:fixed;color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.wrap{max-width:820px;margin:0 auto;padding:0 16px}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-header{background:var(--band);color:#fbf3ee;padding:18px 0 0}
-h1{font:700 32px/1.05 "Shippori Mincho B1",serif;margin:0}
-.sub{font-size:13px;opacity:.8;margin-top:6px}
-.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:14px 0 0;padding:12px 0;border-top:1px solid #ffffff2e}
-.stats b{display:block;font-size:22px;line-height:1.1}
-.stats span{font-size:13px;opacity:.8}
-.find{padding:12px 0 14px}
-.find input{width:100%;height:48px;border-radius:10px;border:0;padding:0 14px;font-size:16px;background:#fffaf6;color:#1e1517}
-.verdict{margin:0 0 14px;padding:10px 14px;border-radius:10px;font-weight:700}
-.verdict.have{background:var(--gold);color:#2a1a05}
-.verdict.none{background:#ffffff1f}
+header{background:var(--grain),linear-gradient(180deg,#24140b,#3a2314);padding:16px 0 0;border-bottom:6px solid #1c0f07;box-shadow:0 6px 14px #0008}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font:700 30px/1.05 "Shippori Mincho B1",serif;margin:0;color:#f6e7cc;letter-spacing:.08em}
+.sub{font-size:13px;color:var(--mute);margin-top:4px}
+.stats{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.stats b{font-size:18px;color:var(--brass);margin-right:3px}
+.find{padding:12px 0}
+.find input{width:100%;height:46px;border-radius:23px;border:1px solid #ffffff26;padding:0 18px;font-size:16px;background:#f7efe2;color:#2a1d14}
+.verdict{margin:0 0 12px;padding:10px 14px;border-radius:10px;font-weight:700}
+.verdict.have{background:var(--brass);color:#2a1a05}
+.verdict.none{background:#ffffff1a}
 nav{display:flex;overflow-x:auto}
-nav button{flex:1 0 auto;background:none;border:0;color:#fbf3eecc;height:46px;padding:0 14px;border-bottom:3px solid transparent;font-weight:700}
-nav button[aria-selected=true]{color:#fff;border-bottom-color:var(--gold)}
+nav button{flex:1 0 auto;background:none;border:0;color:#e9d7bcb3;height:44px;padding:0 14px;border-bottom:3px solid transparent;font-weight:700}
+nav button[aria-selected=true]{color:#fff;border-bottom-color:var(--brass)}
 nav i{font-style:normal;font-size:13px;opacity:.75;margin-left:4px}
 
 main{padding:16px 0 120px}
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-select,.in{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px;font-size:16px}
-.filters select{flex:1 1 120px}
-.book{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--band);border-radius:12px;padding:10px 12px;margin-bottom:8px}
-.book.e{border-left-color:var(--gold)}
-.cv{width:44px;height:62px;border-radius:3px;background:var(--line);object-fit:cover;display:block}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+select,.in{height:44px;border:1px solid var(--line);border-radius:10px;background:#00000040;padding:0 10px;font-size:16px;color:var(--ink)}
+.filters select{flex:1 1 96px}
+.empty{color:var(--mute);text-align:center;padding:40px 10px}
+
+/* shelf */
+.shelf{display:grid;gap:10px;align-items:end;padding:8px 6px 0;position:relative;margin:0 0 34px}
+.shelf::before{content:"";position:absolute;left:-16px;right:-16px;top:-14px;bottom:0;background:linear-gradient(180deg,#0000 60%,#00000040);pointer-events:none}
+.shelf::after{content:"";position:absolute;left:-16px;right:-16px;bottom:-20px;height:20px;background:var(--plank);box-shadow:0 10px 14px #000a,inset 0 2px 0 #f0c48f66}
+.bk{position:relative;z-index:1;border:0;padding:0;background:none;aspect-ratio:.7;display:block;width:100%;filter:drop-shadow(3px 2px 3px #000a);transition:transform .15s}
+.bk:active{transform:translateY(-4px)}
+.bk img,.fake{width:100%;height:100%;display:block;border-radius:2px 5px 5px 2px}
+.bk img{object-fit:cover;background:#ddd}
+.fake{writing-mode:vertical-rl;background:linear-gradient(90deg,#0000003d 0 6%,#ffffff1a 6% 8%,#0000 8%),repeating-linear-gradient(45deg,#ffffff06 0 2px,#0000 2px 4px),var(--c);color:#f6ead2;font:700 13px/1.35 "Shippori Mincho B1",serif;padding:10px 8px 10px 6px;overflow:hidden;text-align:start;border:1px solid #0004}
+.fake small{display:block;font:400 11px "Zen Kaku Gothic New",sans-serif;opacity:.8;margin-right:6px}
+.tag{position:absolute;top:-6px;right:-4px;font:700 11px/1 system-ui;font-style:normal;padding:4px 5px;border-radius:4px;background:var(--brass);color:#2a1a05}
+.tag.e{left:-4px;right:auto;background:#7fb3c9;color:#0d2530}
+.tag.w{top:auto;bottom:4px;background:var(--warn);color:#2a0a02}
+
+/* paper cards */
+.book{--ink:#2a1d14;--mute:#6d5a48;--line:#dccdb7;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:#f7efe2;color:var(--ink);border:0;border-left:5px solid #6b2a1a;border-radius:8px;padding:10px 12px;margin-bottom:8px;box-shadow:0 2px 6px #0006}
+.book.e{border-left-color:#4f8aa3}
+.cv{width:44px;height:62px;border-radius:3px;background:#d8c9b3;object-fit:cover;display:block}
 .book h3{margin:0;font-size:16px;line-height:1.35}
 .meta{display:block;font-size:13px;color:var(--mute);margin-top:2px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .chip{font-size:13px;line-height:1;padding:5px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
-.chip.w{border-color:var(--warn);color:var(--warn)}
-.chip.l{background:var(--gold);border-color:var(--gold);color:#2a1a05}
-.stars{color:var(--gold);font-size:13px;white-space:nowrap}
-.empty{color:var(--mute);text-align:center;padding:40px 10px}
-.btn{height:46px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-weight:700}
-.btn.p{background:var(--band);color:#fff;border-color:var(--band)}
+.chip.w{border-color:#a3361f;color:#a3361f}
+.chip.l{background:var(--brass);border-color:var(--brass);color:#2a1a05}
+.stars{color:#b8862f;font-size:13px;white-space:nowrap}
+.btn{height:46px;border-radius:10px;border:1px solid var(--line);background:#00000040;padding:0 16px;font-weight:700;color:var(--ink)}
+.btn.p{background:var(--brass);color:#2a1a05;border-color:var(--brass)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
 .row>*{flex:1 1 140px}
-h2{font:700 20px/1.3 "Shippori Mincho B1",serif;margin:22px 0 8px}
+h2{font:700 20px/1.3 "Shippori Mincho B1",serif;margin:22px 0 10px;color:#f6e7cc}
 .note{font-size:13px;color:var(--mute);margin:4px 0}
-.group{border:1px solid var(--line);border-radius:12px;padding:10px 10px 2px;margin-bottom:12px}
+.group{border:1px solid var(--line);border-radius:12px;padding:10px 10px 2px;margin-bottom:12px;background:#0000002e}
 .group>p{margin:0 0 8px;font-weight:700;font-size:14px}
 
-.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#00000040}
 .seg button{height:48px;border:0;background:none;font-weight:700}
-.seg button[aria-pressed=true]{background:var(--band);color:#fff}
-.cam{position:relative;margin:12px 0;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:4/3}
+.seg button[aria-pressed=true]{background:var(--brass);color:#2a1a05}
+.cam{position:relative;margin:12px 0;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:4/3;border:6px solid #1c0f07;box-shadow:0 6px 14px #0008}
 .cam video{width:100%;height:100%;object-fit:cover;display:block}
-.cam .guide{position:absolute;left:8%;right:8%;top:38%;height:24%;border:3px solid var(--gold);border-radius:8px;pointer-events:none}
+.cam .guide{position:absolute;left:8%;right:8%;top:38%;height:24%;border:3px solid var(--brass);border-radius:8px;pointer-events:none}
 .cam .flash{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s}
 .cam .flash.ok{background:#3fbf5f66;opacity:1;transition:none}
 .cam .flash.w{background:#ff6f5966;opacity:1;transition:none}
 .cam .last{position:absolute;left:0;right:0;bottom:0;padding:10px 12px;background:#000b;color:#fff;font-weight:700;font-size:15px}
 .camoff{display:flex;align-items:center;justify-content:center;height:100%;color:#fff;padding:20px;text-align:center}
 .big{font-size:20px;font-weight:700;padding:14px;border-radius:12px;margin:10px 0;text-align:center}
-.big.have{background:var(--gold);color:#2a1a05}
-.big.none{background:var(--card);border:2px solid var(--band)}
+.big.have{background:var(--brass);color:#2a1a05}
+.big.none{background:#f7efe2;color:#2a1d14}
 .lbl{font-size:13px;color:var(--mute);display:block;margin:12px 0 4px}
 .log ul{list-style:none;margin:0;padding:0}
 .log li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
 .log li button{background:none;border:0;text-align:left;padding:0;font-weight:700}
 .log b.ok{color:var(--ok)}.log b.w{color:var(--warn)}
 
-.sheet{position:fixed;inset:0;background:#0008;display:flex;align-items:flex-end;justify-content:center;z-index:10}
-.panel{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px 28px}
-.panel h2{margin-top:0}
+.sheet{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.panel{--ink:#2a1d14;--mute:#6d5a48;--line:#dccdb7;color-scheme:light;background:#f7efe2;color:var(--ink);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px 28px;border-top:8px solid #8a5a2f}
+.panel h2{margin-top:0;color:var(--ink)}
+.panel .btn{background:#fff;color:var(--ink)}
+.panel .btn.p{background:#6b2a1a;border-color:#6b2a1a;color:#fff}
+.panel .in{background:#fff;color:var(--ink)}
 .f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .f label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:4px}
 .f .w2{grid-column:1/-1}
-.f input,.f select,.f textarea{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px;font-size:16px;color:var(--ink)}
+.f input,.f select,.f textarea{height:44px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 10px;font-size:16px;color:var(--ink)}
 .f textarea{height:90px;padding:10px}
 .rate{display:flex;gap:4px}
-.rate button{width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--gold);font-size:20px}
-.warnbox{background:light-dark(#fbeae4,#3a1d17);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px}
-.hits button{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:6px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;display:flex;gap:14px;align-items:center;z-index:20;max-width:92vw;font-size:14px}
-.toast button{background:none;border:0;color:var(--gold);font-weight:700;min-height:36px}
+.rate button{width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#b8862f;font-size:20px}
+.warnbox{background:#fbeae4;color:#a3361f;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.hits button{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:6px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#f7efe2;color:#2a1d14;padding:12px 16px;border-radius:12px;display:flex;gap:14px;align-items:center;z-index:20;max-width:92vw;font-size:14px;box-shadow:0 6px 16px #000a}
+.toast button{background:none;border:0;color:#6b2a1a;font-weight:700;min-height:36px}
 </style>
 </head>
 <body>
 <header>
  <div class="wrap">
-  <h1>蔵書</h1>
+  <div class="top"><h1>蔵書</h1><div class="stats" id="stats"></div></div>
   <div class="sub" id="sub">この端末に保存しています</div>
-  <div class="stats" id="stats"></div>
   <div class="find"><input id="q" type="search" placeholder="書名・著者・ISBNで検索 / 所持チェック" autocomplete="off"></div>
   <div class="verdict" id="verdict" hidden></div>
   <nav role="tablist" id="tabs">
@@ -120,6 +142,7 @@ h2{font:700 20px/1.3 "Shippori Mincho B1",serif;margin:22px 0 8px}
    <select id="fSt" aria-label="状態"><option value="">状態</option><option>未読</option><option>読書中</option><option>読了</option><option>中断</option></select>
    <select id="fLoc" aria-label="置き場所"><option value="">置き場所</option></select>
    <select id="fSort" aria-label="並び順"><option value="new">追加が新しい順</option><option value="title">書名順</option><option value="author">著者順</option><option value="loc">置き場所順</option></select>
+   <select id="fView" aria-label="表示"><option value="shelf">本棚</option><option value="list">リスト</option></select>
   </div>
   <div id="list"></div>
   <div class="row"><button class="btn p" id="addManual">手入力・書名検索で追加</button></div>
@@ -256,6 +279,16 @@ function matches(b){const out=[];for(const x of books.values()){if(x.id===b.id)c
 
 /* ---------- render ---------- */
 const stars=n=>n?'★'.repeat(n)+'☆'.repeat(5-n):'';
+const CLOTH=['#6b2a1a','#2f4a3a','#2c3e5c','#7a5a1e','#4a2d4f','#5a3a22','#3d5560','#7d3b2c','#2e3b2a','#5c4a6b'];
+function hue(t){let h=0;for(const c of String(t))h=(h*31+c.charCodeAt(0))>>>0;return CLOTH[h%CLOTH.length]}
+let lastCols=0;
+const cols=()=>{const w=$('#list').clientWidth||Math.min(innerWidth,860)-32;return Math.max(3,Math.min(8,Math.floor((w+10)/88)))};
+const chunk=(a,n)=>{const r=[];for(let i=0;i<a.length;i+=n)r.push(a.slice(i,i+n));return r};
+function spine(b){
+ const t=b.title||(b.needsInfo?'書名未入力':'取得中…');
+ const face=okUrl(b.cover)?`<img loading="lazy" alt="${esc(t)}" src="${esc(b.cover)}">`:`<span class="fake" style="--c:${hue(t)}">${esc(t)}${b.author?`<small>${esc(b.author)}</small>`:''}</span>`;
+ return `<button class="bk" data-id="${esc(b.id)}" aria-label="${esc(t)}">${face}${b.format==='電子'?'<i class="tag e">電子</i>':''}${b.loanTo?'<i class="tag">貸出</i>':''}${b.needsInfo?'<i class="tag w">要入力</i>':''}</button>`;
+}
 function card(b,extra){
  const ch=[`<span class="chip">${esc(b.format)}${b.store?'・'+esc(b.store):''}</span>`,`<span class="chip">${esc(b.status)}</span>`];
  if(b.location)ch.push(`<span class="chip">${esc(b.location)}</span>`);
@@ -273,7 +306,7 @@ function filtered(){
  return a}
 function render(){
  const all=[...books.values()],n=f=>all.filter(f).length;
- $('#stats').innerHTML=[['総数',all.length],['紙',n(b=>b.format==='紙')],['電子',n(b=>b.format==='電子')],['未読',n(b=>b.status==='未読')],['貸出中',n(b=>b.loanTo)]].map(([k,v])=>`<div><b>${v}</b><span>${k}</span></div>`).join('');
+ $('#stats').innerHTML=[['冊',all.length],['紙',n(b=>b.format==='紙')],['電子',n(b=>b.format==='電子')],['未読',n(b=>b.status==='未読')]].map(([k,v])=>`<span><b>${v}</b>${k}</span>`).join('');
  const locs=[...new Set(all.map(b=>b.location).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ja'));
  $('#locs').innerHTML=locs.map(l=>`<option value="${esc(l)}">`).join('');
  const fl=$('#fLoc'),cv=fl.value;fl.innerHTML='<option value="">置き場所</option>'+locs.map(l=>`<option value="${esc(l)}">${esc(l)}</option>`).join('');fl.value=locs.includes(cv)?cv:'';
@@ -282,7 +315,8 @@ function render(){
   v.hidden=false;v.className='verdict '+(hit.length?'have':'none');
   v.textContent=hit.length?(qi?'持っています('+hit.map(b=>b.format+(b.location?'・'+b.location:'')).join('、')+')':hit.length+'件見つかりました'):(qi?'持っていません':'該当なし')}else v.hidden=true;
  const a=filtered();
- $('#list').innerHTML=a.length?a.slice(0,shown).map(b=>card(b)).join('')+(a.length>shown?`<button class="btn" id="more" style="width:100%">さらに表示(残り${a.length-shown}冊)</button>`:''):`<p class="empty">${all.length?'条件に合う本はありません':'まだ本がありません。「スキャン」でバーコードを読み取ると登録されます。'}</p>`;
+ const pg=a.slice(0,shown);lastCols=cols();
+ $('#list').innerHTML=a.length?($('#fView').value==='shelf'?chunk(pg,lastCols).map(r=>`<div class="shelf" style="grid-template-columns:repeat(${lastCols},minmax(0,1fr))">${r.map(spine).join('')}</div>`).join(''):pg.map(b=>card(b)).join(''))+(a.length>shown?`<button class="btn" id="more" style="width:100%">さらに表示(残り${a.length-shown}冊)</button>`:''):`<p class="empty">${all.length?'条件に合う本はありません':'まだ本がありません。「スキャン」でバーコードを読み取ると登録されます。'}</p>`;
  const g=groups(),need=all.filter(b=>b.needsInfo),dupG=g.filter(x=>x.kind==='dup'),both=g.filter(x=>x.kind==='both');
  $('#nCheck').textContent=dupG.length+need.length||'';
  const loans=all.filter(b=>b.loanTo).sort((x,y)=>(x.loanDate||'').localeCompare(y.loanDate||''));
@@ -304,7 +338,9 @@ function renderLog(){$('#log').innerHTML=logItems.length?logItems.map(x=>{const 
 /* ---------- tabs ---------- */
 function setTab(t){tab=t;for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-selected',b.dataset.t===t);for(const s of ['list','scan','check','loan','data'])$('#v-'+s).hidden=s!==t;if(t!=='scan')stopCam()}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t)});
-for(const id of ['#fFmt','#fSt','#fLoc','#fSort'])$(id).addEventListener('change',()=>{shown=150;render()});
+$('#fView').value=lsGet('zosho-view','shelf');
+for(const id of ['#fFmt','#fSt','#fLoc','#fSort','#fView'])$(id).addEventListener('change',()=>{shown=150;lsSet('zosho-view',$('#fView').value);render()});
+const ro=new ResizeObserver(()=>{if(tab==='list'&&$('#fView').value==='shelf'&&cols()!==lastCols)render()});ro.observe($('#list'));
 $('#q').addEventListener('input',()=>{shown=150;if(tab!=='list'&&$('#q').value)setTab('list');render()});
 document.addEventListener('click',e=>{
  const bk=e.target.closest('[data-id]');if(bk&&books.has(bk.dataset.id)){openSheet(books.get(bk.dataset.id));return}
