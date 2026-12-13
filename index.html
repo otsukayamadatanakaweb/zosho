@@ -115,9 +115,9 @@ h2{font:700 20px/1.3 "Shippori Mincho B1",serif;margin:22px 0 8px}
 <main class="wrap">
  <section id="v-list">
   <div class="filters">
-   <select id="fFmt" aria-label="形態"><option value="">紙・電子すべて</option><option>紙</option><option>電子</option></select>
-   <select id="fSt" aria-label="状態"><option value="">状態すべて</option><option>未読</option><option>読書中</option><option>読了</option><option>中断</option></select>
-   <select id="fLoc" aria-label="置き場所"><option value="">置き場所すべて</option></select>
+   <select id="fFmt" aria-label="形態"><option value="">形態</option><option>紙</option><option>電子</option></select>
+   <select id="fSt" aria-label="状態"><option value="">状態</option><option>未読</option><option>読書中</option><option>読了</option><option>中断</option></select>
+   <select id="fLoc" aria-label="置き場所"><option value="">置き場所</option></select>
    <select id="fSort" aria-label="並び順"><option value="new">追加が新しい順</option><option value="title">書名順</option><option value="author">著者順</option><option value="loc">置き場所順</option></select>
   </div>
   <div id="list"></div>
@@ -229,11 +229,14 @@ const fmtIsbn=s=>s?s.replace(/^(\d{3})(\d)(\d{4})(\d{4})(\d)$/,'$1-$2-$3-$4-$5')
 /* ---------- bibliographic lookup ---------- */
 async function lookup(isbn){
  try{const r=await fetch('https://api.openbd.jp/v1/get?isbn='+isbn);const j=await r.json();const s=j&&j[0]&&j[0].summary;
-  if(s&&s.title)return{title:[s.title,s.volume].filter(Boolean).join(' '),author:(s.author||'').replace(/／/g,' / '),publisher:s.publisher||'',cover:okUrl(s.cover),src:'openBD'}}catch(e){}
+  if(s&&s.title){const vol=/^\d{4,}$/.test(s.volume||'')?'':s.volume;const o={title:[s.title,vol].filter(Boolean).join(' '),author:cleanAuthor(s.author),publisher:s.publisher||'',cover:okUrl(s.cover),src:'openBD'};
+   if(!o.cover){try{const r=await fetch('https://www.googleapis.com/books/v1/volumes?q=isbn:'+isbn);const j=await r.json();const v=j.items&&j.items[0]&&j.items[0].volumeInfo;if(v)o.cover=gb(v).cover}catch(e){}}
+   return o}}catch(e){}
  try{const r=await fetch('https://www.googleapis.com/books/v1/volumes?q=isbn:'+isbn);const j=await r.json();const v=j.items&&j.items[0]&&j.items[0].volumeInfo;
   if(v&&v.title)return gb(v)}catch(e){}
  return null;
 }
+function cleanAuthor(a){return String(a||'').split(/[／\/]/).map(x=>x.trim().replace(/,\s*\d{3,4}-(\d{3,4})?/g,'').replace(/([^\x00-\x7F]),\s*([^\x00-\x7F])/g,'$1$2')).filter(Boolean).join('、')}
 function gb(v){return{title:[v.title,v.subtitle].filter(Boolean).join(' '),author:(v.authors||[]).join('、'),publisher:v.publisher||'',cover:okUrl((v.imageLinks&&v.imageLinks.thumbnail||'').replace(/^http:/,'https:')),src:'Google Books',isbn:isbn13(((v.industryIdentifiers||[]).find(x=>x.type==='ISBN_13')||{}).identifier)||''}}
 const queue=[];let running=false;
 function enqueue(id){queue.push(id);if(!running)drain()}
@@ -272,7 +275,7 @@ function render(){
  $('#stats').innerHTML=[['総数',all.length],['紙',n(b=>b.format==='紙')],['電子',n(b=>b.format==='電子')],['未読',n(b=>b.status==='未読')],['貸出中',n(b=>b.loanTo)]].map(([k,v])=>`<div><b>${v}</b><span>${k}</span></div>`).join('');
  const locs=[...new Set(all.map(b=>b.location).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ja'));
  $('#locs').innerHTML=locs.map(l=>`<option value="${esc(l)}">`).join('');
- const fl=$('#fLoc'),cv=fl.value;fl.innerHTML='<option value="">置き場所すべて</option>'+locs.map(l=>`<option value="${esc(l)}">${esc(l)}</option>`).join('');fl.value=locs.includes(cv)?cv:'';
+ const fl=$('#fLoc'),cv=fl.value;fl.innerHTML='<option value="">置き場所</option>'+locs.map(l=>`<option value="${esc(l)}">${esc(l)}</option>`).join('');fl.value=locs.includes(cv)?cv:'';
  const raw=$('#q').value.trim(),v=$('#verdict');
  if(raw){const qi=isbn13(raw),hit=qi?all.filter(b=>b.isbn===qi):all.filter(b=>nt(b.title).includes(nt(raw))||nt(b.author).includes(nt(raw)));
   v.hidden=false;v.className='verdict '+(hit.length?'have':'none');
@@ -395,6 +398,7 @@ function toast(msg,undo){$('#toastT').textContent=msg;const b=$('#toastB');b.hid
 /* ---------- boot ---------- */
 renderLog();
 dbReady.then(()=>new Promise(res=>{const r=idb.transaction('books').objectStore('books').getAll();r.onsuccess=()=>{books=new Map(r.result.map(b=>[b.id,b]));res()}})).then(()=>{
+ const fix=[...books.values()].filter(b=>/,\s*\d{3,4}-/.test(b.author||''));fix.forEach(b=>b.author=cleanAuthor(b.author));if(fix.length)putMany(fix);
  render();
  [...books.values()].filter(b=>b.isbn&&!b.title&&!b.needsInfo).forEach(b=>enqueue(b.id));
  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().then(p=>{if(!p)$('#sub').textContent='この端末に保存しています(こまめに書き出してください)'});
